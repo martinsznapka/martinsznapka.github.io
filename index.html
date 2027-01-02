@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4ed8'/%3E%3Cpath d='M7 15.5 16 8l9 7.5M10 14v10h12V14' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <title>Interaktivní vizualizace | RD Přední Výtoň</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      --bg-light: #f4f6f9;
+      --bg-dark: #0f141c;
+      --surface-light: #ffffff;
+      --surface-dark: #171e29;
+      --surface-alt-light: #eef2f7;
+      --surface-alt-dark: #1f2938;
+      --border-light: #d5dfec;
+      --border-dark: #2c384b;
+      --text-light: #141e2e;
+      --text-dark: #e8eff8;
+      --muted-light: #4d5d73;
+      --muted-dark: #97a8be;
+      --accent-light: #1d4ed8;
+      --accent-dark: #60a5fa;
+      --accent-soft-light: #e0ecff;
+      --accent-soft-dark: #172b4d;
+      --teal-light: #115e59;
+      --teal-dark: #2dd4bf;
+      --teal-soft-light: #ccfbf1;
+      --teal-soft-dark: #113536;
+      --amber-light: #9a3412;
+      --amber-dark: #fbbf24;
+      --amber-soft-light: #fef3c7;
+      --amber-soft-dark: #3b2a0b;
+      --rose-light: #9f1239;
+      --rose-dark: #fb7185;
+      --rose-soft-light: #ffe4e6;
+      --rose-soft-dark: #3f1422;
+      --focus-light: #c2410c;
+      --focus-dark: #fbbf24;
+      --shadow-light: 0 1px 3px rgba(15, 23, 42, 0.06), 0 6px 18px rgba(15, 23, 42, 0.05);
+      --shadow-dark: 0 2px 6px rgba(0, 0, 0, 0.32), 0 10px 24px rgba(0, 0, 0, 0.25);
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-alt: var(--surface-alt-light);
+      --border: var(--border-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --accent: var(--accent-light);
+      --accent-soft: var(--accent-soft-light);
+      --teal: var(--teal-light);
+      --teal-soft: var(--teal-soft-light);
+      --amber: var(--amber-light);
+      --amber-soft: var(--amber-soft-light);
+      --rose: var(--rose-light);
+      --rose-soft: var(--rose-soft-light);
+      --focus: var(--focus-light);
+      --shadow: var(--shadow-light);
+
+      @media (prefers-color-scheme: dark) {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-alt: var(--surface-alt-dark);
+        --border: var(--border-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --accent-soft: var(--accent-soft-dark);
+        --teal: var(--teal-dark);
+        --teal-soft: var(--teal-soft-dark);
+        --amber: var(--amber-dark);
+        --amber-soft: var(--amber-soft-dark);
+        --rose: var(--rose-dark);
+        --rose-soft: var(--rose-soft-dark);
+        --focus: var(--focus-dark);
+        --shadow: var(--shadow-dark);
+      }
+
+      @supports (color: light-dark(white, black)) {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+        --teal: light-dark(var(--teal-light), var(--teal-dark));
+        --teal-soft: light-dark(var(--teal-soft-light), var(--teal-soft-dark));
+        --amber: light-dark(var(--amber-light), var(--amber-dark));
+        --amber-soft: light-dark(var(--amber-soft-light), var(--amber-soft-dark));
+        --rose: light-dark(var(--rose-light), var(--rose-dark));
+        --rose-soft: light-dark(var(--rose-soft-light), var(--rose-soft-dark));
+        --focus: light-dark(var(--focus-light), var(--focus-dark));
+      }
+
+      accent-color: var(--accent);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    body {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-block-size: 100dvb;
+    }
+
+    .container {
+      inline-size: 100%;
+      max-inline-size: 1140px;
+      margin-inline: auto;
+      padding-inline: clamp(1rem, 3vw, 2rem);
+    }
+
+    .site-header {
+      padding-block: clamp(1.5rem, 4vw, 2.5rem) 1.25rem;
+    }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: clamp(1.25rem, 3vw, 2rem);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .hero-copy {
+      max-inline-size: 68ch;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.35rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.45rem, 2.6vw, 2rem);
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    main {
+      padding-block: 0.75rem 2.5rem;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      position: relative;
+      display: grid;
+      grid-row: span 4;
+      grid-template-rows: auto auto 1fr auto;
+      grid-template-rows: subgrid;
+      row-gap: 0.85rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .card:hover {
+      border-color: var(--card-tint, var(--accent));
+      transform: translateY(-2px);
+    }
+
+    .card-icon-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .icon-badge {
+      display: inline-grid;
+      place-items: center;
+      inline-size: 44px;
+      block-size: 44px;
+      border-radius: 10px;
+      background: var(--card-tint-bg, var(--accent-soft));
+      color: var(--card-tint, var(--accent));
+      flex-shrink: 0;
+    }
+
+    .icon-badge svg {
+      display: block;
+      inline-size: 24px;
+      block-size: 24px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.22rem 0.62rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      background: var(--card-tint-bg, var(--accent-soft));
+      color: var(--card-tint, var(--accent));
+    }
+
+    .card--portal {
+      --card-tint: var(--amber);
+      --card-tint-bg: var(--amber-soft);
+    }
+
+    .card--electro {
+      --card-tint: var(--teal);
+      --card-tint-bg: var(--teal-soft);
+    }
+
+    .card--model3d {
+      --card-tint: var(--accent);
+      --card-tint-bg: var(--accent-soft);
+    }
+
+    .card--kitchen {
+      --card-tint: var(--rose);
+      --card-tint-bg: var(--rose-soft);
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.18rem;
+      line-height: 1.3;
+    }
+
+    .card a.card-link {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .card a.card-link::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+    }
+
+    .card a.card-link:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    @supports selector(:has(*)) {
+      .card a.card-link:focus-visible {
+        outline: none;
+      }
+
+      .card:has(a.card-link:focus-visible) {
+        outline: 3px solid var(--focus);
+        outline-offset: 3px;
+        border-color: var(--focus);
+      }
+
+      .card:has(a.card-link:hover) .cta-arrow {
+        transform: translateX(3px);
+      }
+    }
+
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      min-inline-size: 0;
+    }
+
+    .card-body p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .feature-list {
+      margin: 0;
+      padding-inline-start: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.32rem;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    .card footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 0.75rem;
+      padding-block-start: 0.85rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+
+    .file-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: var(--surface-alt);
+      padding: 0.16rem 0.45rem;
+      border-radius: 6px;
+      overflow-wrap: anywhere;
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-weight: 700;
+      color: var(--card-tint, var(--accent));
+      white-space: nowrap;
+    }
+
+    .cta-arrow {
+      display: inline-block;
+      transition: transform 0.16s ease;
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding-block: 1.1rem 1.5rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1.25rem;
+    }
+
+    .footer-inner p {
+      margin: 0;
+    }
+
+    @media (pointer: coarse) {
+      .card {
+        padding: 1.5rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card,
+      .cta-arrow {
+        transition: none;
+      }
+
+      .card:hover {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">RD Přední Výtoň · parc. č. 169/3</p>
+          <h1>Interaktivní vizualizace projektu domu</h1>
+          <p class="lead">Přehled webových nástrojů publikovaných přímo z aktuálních podkladů repozitáře. Každý nástroj běží přímo v prohlížeči na počítači, tabletu i mobilu.</p>
+        </div>
+        <span class="meta-pill">4 publikované nástroje</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="card-grid">
+        <article class="card card--electro">
+          <div class="card-icon-wrap">
+            <span class="icon-badge">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <path d="M3 10h10v11"/>
+                <path d="M13 14h8"/>
+              </svg>
+            </span>
+            <span class="tag">2D model · Interiér &amp; Elektro (rev55)</span>
+          </div>
+
+          <h2>
+            <a class="card-link" href="./dum-2d-model.html">2D model domu &amp; Elektro</a>
+          </h2>
+
+          <div class="card-body">
+            <p>Interaktivní 2D půdorysy a rozvinuté pohledy všech 4 stěn pro 19 místností a zón — přepínatelné mezi čistým interiérem/nábytkem a kompletní elektroinstalací.</p>
+            <ul class="feature-list">
+              <li>54 položek nábytku, sanity a technologií (SSOT <code>03-zmeny/dispozice-interier/</code>) s katalogem a rozměry</li>
+              <li>Režim Elektro (rev55): 231 prvků, 27 rozhodnutí, okruhy a porovnání s původní PD</li>
+              <li>Průběžné schvalování v prohlížeči, export do Markdown/JSON a tisk A4 celého domu</li>
+            </ul>
+          </div>
+
+          <footer>
+            <code class="file-code">dum-2d-model.html</code>
+            <span class="cta">Otevřít <span class="cta-arrow" aria-hidden="true">→</span></span>
+          </footer>
+        </article>
+
+        <article class="card card--model3d">
+          <div class="card-icon-wrap">
+            <span class="icon-badge">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3 3 8l9 5 9-5-9-5z"/>
+                <path d="M3 12l9 5 9-5"/>
+                <path d="M3 16l9 5 9-5"/>
+              </svg>
+            </span>
+            <span class="tag">3D model · Aktuální stav</span>
+          </div>
+
+          <h2>
+            <a class="card-link" href="./dum-3d-viewer.html">3D prohlížeč domu</a>
+          </h2>
+
+          <div class="card-body">
+            <p>Interaktivní 3D model aktuálního stavu rodinného domu a svažité zahrady z geodetického výškopisu postavený na Three.js.</p>
+            <ul class="feature-list">
+              <li>11 přepínatelných vrstev vč. kompletní elektroinstalace (rev55: zásuvky, vypínače, světla), nábytku a VZT</li>
+              <li>Řezy 1.&nbsp;NP / 2.&nbsp;NP, 360° pohledy ze 17 místností a režim chůze (1,7&nbsp;m)</li>
+              <li>Reálné slunce pro Přední Výtoň, 3D měření v mm a export GLB/OBJ</li>
+            </ul>
+          </div>
+
+          <footer>
+            <code class="file-code">dum-3d-viewer.html</code>
+            <span class="cta">Otevřít <span class="cta-arrow" aria-hidden="true">→</span></span>
+          </footer>
+        </article>
+
+        <article class="card card--kitchen">
+          <div class="card-icon-wrap">
+            <span class="icon-badge">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="14" rx="2"/>
+                <line x1="3" y1="11" x2="21" y2="11"/>
+                <line x1="9" y1="11" x2="9" y2="19"/>
+                <line x1="15" y1="11" x2="15" y2="19"/>
+                <circle cx="6.5" cy="8" r="0.8"/>
+                <circle cx="17.5" cy="8" r="0.8"/>
+              </svg>
+            </span>
+            <span class="tag">Kuchyně · Z-INT-05 (1.05)</span>
+          </div>
+
+          <h2>
+            <a class="card-link" href="./kuchyne.html">Kuchyně — 9 variant + R3-B (IKEA METOD)</a>
+          </h2>
+
+          <div class="card-body">
+            <p>Kompletní srovnání 9 layoutů jižní kuchyňské stěny 5&nbsp;325&nbsp;mm včetně detailního realizačního favorita <strong>R3-B</strong> (IKEA METOD · VEDDINGE bílá).</p>
+            <ul class="feature-list">
+              <li>Interaktivní porovnávač 1 na 1, matice všech 9 variant (R3 / R1 / R2) a dopad denního světla</li>
+              <li>Fotorealistická vizualizace R3-B, živý konfigurátor zástěny, úchytek i dřezu a rozpis skříněk IKEA</li>
+              <li>Přepínatelné vrstvy elektro, ZTI, VZT, světel, kót a realizační checklist pro stavbu</li>
+            </ul>
+          </div>
+
+          <footer>
+            <code class="file-code">kuchyne.html</code>
+            <span class="cta">Otevřít <span class="cta-arrow" aria-hidden="true">→</span></span>
+          </footer>
+        </article>
+
+        <article class="card card--portal">
+          <div class="card-icon-wrap">
+            <span class="icon-badge">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2"/>
+                <line x1="10" y1="4" x2="10" y2="20"/>
+                <path d="M10 12h4"/>
+                <path d="M10 20a6 6 0 0 0 6-6"/>
+              </svg>
+            </span>
+            <span class="tag">Okna · 1.05 → 1.09</span>
+          </div>
+
+          <h2>
+            <a class="card-link" href="./planovac-portalu.html">Plánovač portálu 1.05</a>
+          </h2>
+
+          <div class="card-body">
+            <p>Interaktivní půdorys pro porovnání variant posunu a zvětšení severního portálu z obývacího pokoje na krytou terasu.</p>
+            <ul class="feature-list">
+              <li>Varianta C (posun 2&nbsp;500&nbsp;mm) vs. Varianta A (3&nbsp;000&nbsp;mm) a výchozí PD</li>
+              <li>Kontrola kompatibility s průvlakem PR2 (3&nbsp;000&nbsp;mm) a prostupem KAN</li>
+              <li>Průchozí cesty, čtecí koutek v SZ rohu, výhled a vazba Porotherm 30 Profi</li>
+            </ul>
+          </div>
+
+          <footer>
+            <code class="file-code">planovac-portalu.html</code>
+            <span class="cta">Otevřít <span class="cta-arrow" aria-hidden="true">→</span></span>
+          </footer>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <p>Publikováno automaticky přes GitHub Pages pouze ze zvolených HTML vizualizací.</p>
+        <p>Sestaveno: <time datetime="2027-01-02T16:46:55Z">2027-01-02 16:46 UTC</time></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

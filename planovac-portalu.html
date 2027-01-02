@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>Plánovač portálu 1.05 — Varianta A vs. C, průchozí cesty, čtecí koutek & vazba cihel</title>
+<style>
+  :root {
+    --bg-light: #f4f6f9;
+    --bg-dark: #0f141c;
+    --surface-light: #ffffff;
+    --surface-dark: #171e29;
+    --surface-2-light: #f8fafc;
+    --surface-2-dark: #1e2736;
+    --border-light: #d7e0ec;
+    --border-dark: #2c384b;
+    --text-light: #162030;
+    --text-dark: #e6edf6;
+    --muted-light: #55657a;
+    --muted-dark: #97a8be;
+    --accent-light: #1d4ed8;
+    --accent-dark: #60a5fa;
+    --accent-fg-light: #ffffff;
+    --accent-fg-dark: #0b1629;
+    --ok-light: #15803d;
+    --ok-dark: #4ade80;
+    --warn-light: #b45309;
+    --warn-dark: #fbbf24;
+    --bad-light: #b91c1c;
+    --bad-dark: #f87171;
+    --route1-light: #0f766e;
+    --route1-dark: #2dd4bf;
+    --route2-light: #7c3aed;
+    --route2-dark: #a78bfa;
+    --route3-light: #c2410c;
+    --route3-dark: #fb923c;
+    --route4-light: #0369a1;
+    --route4-dark: #38bdf8;
+    --brick-light: #b45309;
+    --brick-dark: #f59e0b;
+    --nook-light: #7c3aed;
+    --nook-dark: #c084fc;
+
+    --bg: var(--bg-light);
+    --surface: var(--surface-light);
+    --surface-2: var(--surface-2-light);
+    --border: var(--border-light);
+    --text: var(--text-light);
+    --muted: var(--muted-light);
+    --accent: var(--accent-light);
+    --accent-fg: var(--accent-fg-light);
+    --ok: var(--ok-light);
+    --warn: var(--warn-light);
+    --bad: var(--bad-light);
+    --route1: var(--route1-light);
+    --route2: var(--route2-light);
+    --route3: var(--route3-light);
+    --route4: var(--route4-light);
+    --brick: var(--brick-light);
+    --nook: var(--nook-light);
+
+    color-scheme: light dark;
+    accent-color: var(--accent);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: var(--bg-dark);
+      --surface: var(--surface-dark);
+      --surface-2: var(--surface-2-dark);
+      --border: var(--border-dark);
+      --text: var(--text-dark);
+      --muted: var(--muted-dark);
+      --accent: var(--accent-dark);
+      --accent-fg: var(--accent-fg-dark);
+      --ok: var(--ok-dark);
+      --warn: var(--warn-dark);
+      --bad: var(--bad-dark);
+      --route1: var(--route1-dark);
+      --route2: var(--route2-dark);
+      --route3: var(--route3-dark);
+      --route4: var(--route4-dark);
+      --brick: var(--brick-dark);
+      --nook: var(--nook-dark);
+    }
+  }
+
+  @supports (color: light-dark(white, black)) {
+    :root {
+      --bg: light-dark(var(--bg-light), var(--bg-dark));
+      --surface: light-dark(var(--surface-light), var(--surface-dark));
+      --surface-2: light-dark(var(--surface-2-light), var(--surface-2-dark));
+      --border: light-dark(var(--border-light), var(--border-dark));
+      --text: light-dark(var(--text-light), var(--text-dark));
+      --muted: light-dark(var(--muted-light), var(--muted-dark));
+      --accent: light-dark(var(--accent-light), var(--accent-dark));
+      --accent-fg: light-dark(var(--accent-fg-light), var(--accent-fg-dark));
+      --ok: light-dark(var(--ok-light), var(--ok-dark));
+      --warn: light-dark(var(--warn-light), var(--warn-dark));
+      --bad: light-dark(var(--bad-light), var(--bad-dark));
+      --route1: light-dark(var(--route1-light), var(--route1-dark));
+      --route2: light-dark(var(--route2-light), var(--route2-dark));
+      --route3: light-dark(var(--route3-light), var(--route3-dark));
+      --route4: light-dark(var(--route4-light), var(--route4-dark));
+      --brick: light-dark(var(--brick-light), var(--brick-dark));
+      --nook: light-dark(var(--nook-light), var(--nook-dark));
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .page {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 16px 18px 40px;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  header h1 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    white-space: nowrap;
+  }
+  .status-pill.ok {
+    border-color: var(--ok);
+    color: var(--ok);
+    background: color-mix(in srgb, var(--ok) 12%, var(--surface));
+  }
+  .status-pill.warn {
+    border-color: var(--warn);
+    color: var(--warn);
+    background: color-mix(in srgb, var(--warn) 12%, var(--surface));
+  }
+  .status-pill.bad {
+    border-color: var(--bad);
+    color: var(--bad);
+    background: color-mix(in srgb, var(--bad) 12%, var(--surface));
+  }
+
+  .controls {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ctrl-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .ctrl-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    min-width: 112px;
+  }
+  .seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .seg button {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color .12s, background .12s;
+  }
+  .seg button:hover {
+    border-color: var(--accent);
+  }
+  .seg button[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-fg);
+    font-weight: 600;
+  }
+  .seg button.fav::before {
+    content: "★ ";
+  }
+
+  .checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .chk {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .chk input { margin: 0; }
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 12px;
+  }
+  .kpi-t { font-size: 11px; color: var(--muted); }
+  .kpi-v {
+    font-size: 15px;
+    font-weight: 700;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-n { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .ok { color: var(--ok); }
+  .warn { color: var(--warn); }
+  .bad { color: var(--bad); }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.95fr);
+    gap: 12px;
+    align-items: start;
+  }
+  @media (max-width: 1040px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .card h2 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .card h2 small {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .svg-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px;
+  }
+  .svg-box svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    margin-top: 8px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .lg {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .sw {
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    border: 1px solid var(--border);
+    display: inline-block;
+  }
+
+  .sliders {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .sl-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .sl-head {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+  }
+  .sl-head b {
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .banner {
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 12.5px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    margin-bottom: 10px;
+  }
+  .banner.ok {
+    border-color: var(--ok);
+    background: color-mix(in srgb, var(--ok) 10%, var(--surface));
+    color: var(--text);
+  }
+  .banner.warn {
+    border-color: var(--warn);
+    background: color-mix(in srgb, var(--warn) 10%, var(--surface));
+    color: var(--text);
+  }
+  .banner.bad {
+    border-color: var(--bad);
+    background: color-mix(in srgb, var(--bad) 10%, var(--surface));
+    color: var(--text);
+  }
+
+  .route-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  .route-item {
+    border: 1px solid var(--border);
+    border-left-width: 4px;
+    border-radius: 7px;
+    padding: 7px 10px;
+    background: var(--surface-2);
+    font-size: 12px;
+  }
+  .route-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+    font-weight: 600;
+  }
+  .route-len {
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+  }
+  .route-desc {
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 11.5px;
+  }
+
+  .nook-box {
+    border: 1px solid color-mix(in srgb, var(--nook) 45%, var(--border));
+    background: color-mix(in srgb, var(--nook) 7%, var(--surface));
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 12px;
+    margin-bottom: 12px;
+  }
+  .nook-box h3 {
+    margin: 0 0 5px;
+    font-size: 13px;
+    color: var(--nook);
+  }
+  .nook-box p { margin: 0 0 5px; }
+  .nook-box p:last-child { margin-bottom: 0; }
+
+  .table-section {
+    margin-top: 12px;
+  }
+  .table-wrapper {
+    overflow: auto;
+    max-inline-size: 100%;
+    container-type: inline-size;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 12.5px;
+  }
+  caption {
+    text-align: left;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 9px 12px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+  }
+  th, td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    background: var(--surface-2);
+    font-weight: 600;
+    color: var(--muted);
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+  }
+  tbody tr:last-child th,
+  tbody tr:last-child td { border-bottom: none; }
+  tbody th { font-weight: 600; }
+  .num { font-variant-numeric: tabular-nums; }
+  .rec-col {
+    background: color-mix(in srgb, var(--ok) 6%, var(--surface));
+  }
+
+  @container (width < 640px) {
+    table, thead, tbody, tr, th, td { display: block; }
+    thead { display: none; }
+    tr { border-bottom: 2px solid var(--border); padding: 6px 0; }
+    th, td { border-bottom: none; padding: 4px 10px; }
+    td::before {
+      content: attr(data-label) ": ";
+      font-weight: 600;
+      color: var(--muted);
+    }
+  }
+
+  .foot {
+    margin-top: 12px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div>
+      <h1>Plánovač portálu v obývacím pokoji 1.05 (RD Přední Výtoň)</h1>
+      <p>Porovnání variant A vs. C v kontextu vylité základové desky, <strong>již vyráběného filigránového stropu (PR2 = 3 000 mm)</strong>, průchozích cest, SZ čtecího koutku a vazby Porotherm 30 Profi.</p>
+    </div>
+    <div id="slabBadge" class="status-pill ok">PR2 = 3 000 mm kompatibilní</div>
+  </header>
+
+  <section class="controls" aria-label="Nastavení varianty a zobrazení">
+    <div class="ctrl-row">
+      <span class="ctrl-label">Varianta portálu</span>
+      <div class="seg" role="group" aria-label="Předvolby variant" id="presetGroup"></div>
+    </div>
+
+    <div class="ctrl-row">
+      <span class="ctrl-label">Otevíravé křídlo</span>
+      <div class="seg" role="group" aria-label="Pozice otevíravého křídla" id="leafGroup"></div>
+      <span class="ctrl-label" style="margin-left:10px;min-width:auto;">Čtecí koutek SZ</span>
+      <div class="seg" role="group" aria-label="Uspořádání čtecího koutku" id="nookGroup"></div>
+    </div>
+
+    <div class="ctrl-row">
+      <span class="ctrl-label">Průchozí cesty</span>
+      <div class="checks" id="routeChecks">
+        <label class="chk"><input type="checkbox" id="rtKitchen" checked><span class="dot" style="background:var(--route1)"></span>Kuchyň → Veranda (stůl)</label>
+        <label class="chk"><input type="checkbox" id="rtHall" checked><span class="dot" style="background:var(--route2)"></span>Předsíň 1.01 → Schůdky zahrady</label>
+        <label class="chk"><input type="checkbox" id="rtSofa"><span class="dot" style="background:var(--route3)"></span>Pohovka / sezení → Veranda</label>
+        <label class="chk"><input type="checkbox" id="rtDining"><span class="dot" style="background:var(--route4)"></span>Jídelní stůl → Veranda</label>
+      </div>
+    </div>
+
+    <div class="ctrl-row">
+      <span class="ctrl-label">Výhled do zahrady</span>
+      <div class="seg" role="group" aria-label="Stanoviště pozorovatele" id="vantageGroup"></div>
+      <span class="ctrl-label" style="margin-left:10px;min-width:auto;">Vazba cihel</span>
+      <div class="seg" role="group" aria-label="Řada cihel" id="courseGroup"></div>
+    </div>
+  </section>
+
+  <section class="kpis" id="kpis" aria-label="Klíčové parametry"></section>
+
+  <div class="main-grid">
+    <section class="card">
+      <h2>
+        <span>Půdorys 1.05 Obývací pokoj, kuchyň + 1.09 Krytá terasa</span>
+        <small>Měřítko v mm · počátek x = 0 ve vnitřním Z rohu 1.05</small>
+      </h2>
+      <div class="svg-box">
+        <svg id="plan" viewBox="0 0 840 925" role="img" aria-label="Interaktivní půdorys 1.05 a terasy 1.09"></svg>
+      </div>
+      <div class="legend">
+        <span class="lg"><span class="sw" style="background:color-mix(in srgb,var(--accent) 30%,transparent);border-color:var(--accent);"></span>Portál / sklo &amp; oblouk křídla</span>
+        <span class="lg"><span class="sw" style="background:color-mix(in srgb,var(--ok) 20%,transparent);border-color:var(--ok);"></span>Zorné pole do zahrady</span>
+        <span class="lg"><span class="sw" style="background:color-mix(in srgb,var(--nook) 20%,transparent);border-color:var(--nook);"></span>Zóna čtecího koutku SZ</span>
+        <span class="lg"><span class="sw" style="background:color-mix(in srgb,var(--bad) 50%,transparent);border-color:var(--bad);"></span>Prostup KAN (4 675) / kolize / řez cihly</span>
+        <span class="lg"><span class="sw" style="background:color-mix(in srgb,var(--warn) 45%,transparent);border-color:var(--warn);"></span>Patky a sloupy terasy (zabetonováno) + zeď 2. NP</span>
+        <span class="lg"><span class="sw" style="background:color-mix(in srgb,var(--brick) 30%,transparent);border-color:var(--brick);"></span>Cihly Porotherm 30 Profi</span>
+      </div>
+
+      <div class="sliders">
+        <div class="sl-row">
+          <div class="sl-head"><span>Západní ostění portálu</span><b id="valXs">1 500 mm</b></div>
+          <input type="range" id="slXs" min="875" max="1750" step="25" value="1500">
+        </div>
+        <div class="sl-row">
+          <div class="sl-head"><span>Východní ostění portálu</span><b id="valXe">4 000 mm</b></div>
+          <input type="range" id="slXe" min="3375" max="4250" step="25" value="4000">
+        </div>
+        <div class="sl-row" style="justify-content:center;">
+          <label class="chk" style="width:fit-content;">
+            <input type="checkbox" id="cbWin2">
+            <span>2. okno FIX východně od KAN (5 000–6 250 mm)</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <aside class="card">
+      <h2>
+        <span>Vyhodnocení průchozích cest &amp; koutku</span>
+        <small id="activeTitle">Varianta C</small>
+      </h2>
+
+      <div id="slabBanner" class="banner ok"></div>
+      <div id="collisionBanner" class="banner" style="display:none;"></div>
+
+      <div class="nook-box" id="nookBox"></div>
+
+      <h3 style="margin:0 0 7px;font-size:13px;">Průchozí cesty (skutečná délka po půdorysu)</h3>
+      <div class="route-list" id="routeList"></div>
+
+      <div class="banner" id="presetNote" style="margin-bottom:0;"></div>
+    </aside>
+  </div>
+
+  <section class="card table-section">
+    <div tabindex="0" role="region" aria-labelledby="cmp-cap" class="table-wrapper">
+      <table>
+        <caption id="cmp-cap">Přímé srovnání: Varianta C (posun 2 500 mm) vs. Varianta A (zvětšení 3 000 mm) vs. výchozí PD</caption>
+        <thead>
+          <tr>
+            <th>Kritérium</th>
+            <th>Výchozí PD (950..3 450)</th>
+            <th class="rec-col">★ Varianta C — Posun 2 500 (1 500..4 000)</th>
+            <th>★ Varianta A1 — 3 000 (3díl, dveře uprostřed)</th>
+            <th>Varianta A2 — 3 000 (2díl, dveře vlevo)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Filigránový strop již ve výrobě (PR2 = 3 000 mm)</th>
+            <td data-label="Výchozí PD">Beze změny</td>
+            <td data-label="Varianta C" class="rec-col"><strong class="ok">Přímé využití PR2!</strong> Stejná délka 3 000 mm, jen uložení o +550 mm na východ (odsouhlasit s Prefou uložení F1.2 u x = 4 250)</td>
+            <td data-label="Varianta A1"><strong class="bad">PR2 3 000 mm nestačí!</strong> Nutný nový delší PR2 (3 500 mm) + statický přepočet; pokud už je odlitý, zmařený náklad nebo monolitické bednění</td>
+            <td data-label="Varianta A2"><strong class="bad">Stejný problém s PR2</strong> jako u A1 (nutný průvlak 3 500 mm)</td>
+          </tr>
+          <tr>
+            <th>Řezání cihel Porotherm 30 Profi (Z pilířek)</th>
+            <td data-label="Výchozí PD"><span class="bad">Řez v každé řadě</span> (200 a 75 mm)</td>
+            <td data-label="Varianta C" class="rec-col"><strong class="ok">0 řezů</strong> (1 500 mm = 6 × 250 mm)</td>
+            <td data-label="Varianta A1"><strong class="ok">0 řezů</strong> (1 000 mm = 4 × 250 mm)</td>
+            <td data-label="Varianta A2"><strong class="ok">0 řezů</strong> (1 000 mm = 4 × 250 mm)</td>
+          </tr>
+          <tr>
+            <th>Průchod Kuchyň → Veranda (zahradní stůl)</th>
+            <td data-label="Výchozí PD">~12,0 m — esíčko vlevo kolem křídla</td>
+            <td data-label="Varianta C" class="rec-col"><strong class="ok">~10,9 m (-1,1 m)</strong> — plynulý výstup na okraji hlavního koridoru (1 901–3 192), křídlo s panty vlevo (1 500) u zdi</td>
+            <td data-label="Varianta A1"><strong class="ok">~10,0 m (-2,0 m)</strong> — zcela přímá osa x = 2 500 od ostrůvku přímo proti schůdkům do zahrady!</td>
+            <td data-label="Varianta A2">~11,9 m — křídlo vlevo (1 000..1 980) dělá stejné esíčko jako PD</td>
+          </tr>
+          <tr>
+            <th>Čtecí koutek v SZ rohu (x = 0..křídlo, y = 4 825..6 650)</th>
+            <td data-label="Výchozí PD"><span class="bad">Kolize s křídlem!</span> Křídlo 950..1 930 se otevírá přímo do křesla</td>
+            <td data-label="Varianta C" class="rec-col"><strong class="ok">Útulný krytý roh 1,50 × 1,83 m</strong> — plná Z i S zeď (vejde se knihovna na Z nebo S stěnu + křeslo s lampou), zcela mimo dveře</td>
+            <td data-label="Varianta A1"><strong class="ok">Světlý prosklený koutek 2,00 × 1,83 m</strong> — křeslo sedí přímo u levého FIX okna (1 000..2 000), dveře jsou až od 2 010</td>
+            <td data-label="Varianta A2"><span class="bad">Kolize s křídlem!</span> Křídlo 1 000..1 980 znemožňuje čtecí koutek</td>
+          </tr>
+          <tr>
+            <th>Výhled ze sedačky na V / prosklená plocha</th>
+            <td data-label="Výchozí PD">-7° / 5,75 m²</td>
+            <td data-label="Varianta C" class="rec-col"><strong>+10°</strong> / 5,75 m² *(stejný dosah na východ jako A!)*</td>
+            <td data-label="Varianta A1"><strong>+10°</strong> / <strong>6,90 m²</strong> *(+20 % více světla v SZ části)*</td>
+            <td data-label="Varianta A2"><strong>+10°</strong> / 6,90 m² *(těžký 2m FIX ~200 kg)*</td>
+          </tr>
+          <tr>
+            <th>Cena okna Tetragon (T300/T200)</th>
+            <td data-label="Výchozí PD">30 560 Kč bez DPH</td>
+            <td data-label="Varianta C" class="rec-col"><strong class="ok">0 Kč navíc</strong> (identická sestava 980 OS + 1 510 FIX)</td>
+            <td data-label="Varianta A1">~+12 až 20 tis. Kč (3dílná sestava + 2 spojovače) + nový PR2</td>
+            <td data-label="Varianta A2">~+8 až 15 tis. Kč + riziko nutnosti dělení 2m VSG/ESG skla + nový PR2</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="foot">
+    Zdroj geometrie: <code>04-dum-aktualni/house-topology.yaml</code>, <code>D.1.1.2_ZÁKLADY.pdf</code>, <code>D.1.1.3_PŮDORYS_1.NP.pdf</code>, <code>D.1.4.2_ZTI_ZAKLADY.pdf</code>, <code>STROP 1.NP_skladba.pdf</code> (Prefa Hubenov) a <code>Tetragon-CN-53276-vz2.md</code>. Šířka křídla 980 mm dle nabídky Tetragon Poz. 6; schůdky v palisádě (1 200 mm) nejsou zatím vybudovány a lze je zarovnat přesně proti ose zvolených dveří.
+  </p>
+</div>
+
+<script>
+const data = {
+  presets: [
+    {
+      id: "c", label: "C: Posun 2500", fav: true,
+      xs: 1500, xe: 4000, win2: false, leaf: "left", nook: "north_shelf",
+      note: "Doporučená volba při již vyráběném stropu: průvlak PR2 (3 000 mm) se jen posune o +550 mm na východ, okna stojí stejně (0 Kč navíc), západní pilířek 1 500 mm má 0 řezů a v SZ rohu vzniká přirozený útulný čtecí koutek (1,50 × 1,83 m) mimo otevírání dveří."
+    },
+    {
+      id: "a1", label: "A1: 3000 (3díl, dveře střed)", fav: true,
+      xs: 1000, xe: 4000, win2: false, leaf: "center", nook: "west_shelf",
+      note: "Nejlepší průchozí osa i nejvíce denního světla (dveře 2 010..2 990 přímo v ose koridoru z kuchyně a proti schůdkům do zahrady; čtecí koutek sedí u levého FIX okna). Vyžaduje ale okamžitě zastavit / přepracovat PR2 z 3 000 na 3 500 mm v Prefa Hubenov!"
+    },
+    {
+      id: "a2", label: "A2: 3000 (2díl, dveře vlevo)", fav: false,
+      xs: 1000, xe: 4000, win2: false, leaf: "left", nook: "west_shelf",
+      note: "Nedoporučuji pro čtecí koutek: křídlo 1 000..1 980 zasahuje přímo do SZ rohu a cesta z kuchyně dělá esíčko vlevo. Navíc 2m tabule VSG/ESG trojskla (~200+ kg) bývá na hraně technologie a PR2 3 000 mm stejně nestačí."
+    },
+    {
+      id: "pd", label: "Výchozí PD (2500)", fav: false,
+      xs: 950, xe: 3450, win2: false, leaf: "left", nook: "west_shelf",
+      note: "Původní stav PD: z pohovky ani kuchyňského ostrůvku není vidět na severovýchod, západní pilířek 950 mm se musí řezat v každé řadě a otevíravé křídlo koliduje s navrženým čtecím křeslem v SZ rohu."
+    },
+    {
+      id: "b", label: "B: Max 3250", fav: false,
+      xs: 875, xe: 4125, win2: false, leaf: "center", nook: "west_shelf",
+      note: "Maximum v západním poli terasy bez řezání cihel (3dílná sestava nebo HS portál). Vyžaduje ale nový dlouhý průvlak PR2 (~3 750 mm) se statickým přepočtem."
+    },
+    {
+      id: "d", label: "D: 3000 + 2. okno", fav: false,
+      xs: 1000, xe: 4000, win2: true, leaf: "center", nook: "west_shelf",
+      note: "Maximální výhled do celé SV zahrady (+52° z pohovky). Vyžaduje jak delší PR2 (3 500 mm), tak překlad nad 2. oknem pod F1.3."
+    },
+    {
+      id: "e", label: "E: PD 2500 + 2. okno", fav: false,
+      xs: 1000, xe: 3500, win2: true, leaf: "left", nook: "west_shelf",
+      note: "Záložní varianta bez prodlužování PR2: hlavní portál zůstává 2 500 mm (příp. přesně 950..3 450 dle PD) a východně od KAN přibude FIX 1 250 mm pod překlad 4× KP 7/1,50 (po posouzení F1.3)."
+    }
+  ],
+  leaves: [
+    { id: "left", label: "Vlevo (980 OS, panty Z)" },
+    { id: "center", label: "Uprostřed (3díl, 980 OS)" },
+    { id: "right", label: "Vpravo (980 OS, panty V)" },
+    { id: "hs", label: "HS posuv (bez křídla dovnitř)" }
+  ],
+  nooks: [
+    { id: "north_shelf", label: "Knihovna na S zdi + křeslo" },
+    { id: "west_shelf", label: "Knihovna na Z zdi + křeslo" },
+    { id: "off", label: "Skrýt koutek" }
+  ],
+  vantages: [
+    { id: "sofa", label: "Pohovka", x: 3650, y: 5100 },
+    { id: "island", label: "Ostrůvek", x: 3775, y: 2150 },
+    { id: "nook", label: "Čtecí koutek", x: 850, y: 5750 },
+    { id: "table", label: "Jídelní stůl", x: 1400, y: 3300 },
+    { id: "chair", label: "Jižní křeslo", x: 5600, y: 4250 },
+    { id: "off", label: "Vypnout", x: 0, y: 0 }
+  ],
+  courses: [
+    { id: 1, label: "Lichá" },
+    { id: 2, label: "Sudá" }
+  ],
+  win2Span: [5000, 6250],
+  cols: [
+    { name: "Z sloup", cx: 630, col: [550, 710], pad: [380, 880] },
+    { name: "Středový sloup", cx: 4550, col: [4470, 4630], pad: [4300, 4800] },
+    { name: "V sloup", cx: 8470, col: [8390, 8550], pad: [8220, 8720] }
+  ],
+  kan: { center: 4675, span: [4600, 4750] },
+  wall2np: [4425, 4600],
+  furniture: [
+    { label: "Vysoké skříně", x: 0, y: 0, w: 700, d: 1825, kind: "kitchen" },
+    { label: "Linka / varná", x: 700, y: 0, w: 2144, d: 600, kind: "kitchen" },
+    { label: "Myčka", x: 2986, y: 0, w: 597, d: 600, kind: "kitchen" },
+    { label: "Dřez", x: 3702, y: 19, w: 500, d: 531, kind: "kitchen" },
+    { label: "Lednice", x: 4726, y: 0, w: 601, d: 600, kind: "kitchen" },
+    { label: "Ostrůvek", x: 2976, y: 1700, w: 1600, d: 900, kind: "kitchen" },
+    { label: "Jídelní stůl", x: 902, y: 2299, w: 999, d: 2051, kind: "dining" },
+    { label: "Pohovka", x: 3192, y: 3899, w: 900, d: 2377, kind: "living" },
+    { label: "Stolek", x: 4523, y: 4826, w: 510, d: 900, kind: "living" },
+    { label: "Křeslo S", x: 5086, y: 5516, w: 1027, d: 1012, kind: "living" },
+    { label: "Křeslo J", x: 5086, y: 3751, w: 1027, d: 1012, kind: "living" },
+    { label: "TV stěna", x: 6372, y: 3899, w: 449, d: 2752, kind: "living" },
+    { label: "Zahradní stůl", x: 5361, y: 7736, w: 2051, d: 1001, kind: "terrace" }
+  ]
+};
+
+const state = {
+  preset: "c",
+  xs: 1500,
+  xe: 4000,
+  win2: false,
+  leaf: "left",
+  nook: "north_shelf",
+  vantage: "sofa",
+  course: 1,
+  routes: { kitchen: true, hall: true, sofa: false, dining: false }
+};
+
+const ns = "http://www.w3.org/2000/svg";
+
+function buildSeg(id, items, activeId, onClick) {
+  const el = document.getElementById(id);
+  el.innerHTML = "";
+  items.forEach(it => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = it.label;
+    if (it.fav) btn.classList.add("fav");
+    btn.setAttribute("aria-pressed", String(it.id === activeId));
+    btn.addEventListener("click", () => onClick(it.id));
+    el.appendChild(btn);
+  });
+}
+
+function getBricksForSegment(x0, x1, course, isWestCorner) {
+  const bricks = [];
+  if (isWestCorner) {
+    if (course === 1) {
+      bricks.push({ s: -300, e: 0, kind: "corner_side", cut: false, lbl: "300" });
+      let cur = 0;
+      while (cur + 250 <= x1) { bricks.push({ s: cur, e: cur + 250, kind: "full", cut: false, lbl: "250" }); cur += 250; }
+      const rem = x1 - cur;
+      if (rem === 125) bricks.push({ s: cur, e: x1, kind: "half", cut: false, lbl: "125" });
+      else if (rem > 0) bricks.push({ s: cur, e: x1, kind: "cut", cut: true, lbl: String(rem) });
+    } else {
+      bricks.push({ s: -300, e: -125, kind: "R", cut: false, lbl: "175R" });
+      let cur = -125;
+      while (cur + 250 <= x1) { bricks.push({ s: cur, e: cur + 250, kind: "full", cut: false, lbl: "250" }); cur += 250; }
+      const rem = x1 - cur;
+      if (rem === 125) bricks.push({ s: cur, e: x1, kind: "half", cut: false, lbl: "125" });
+      else if (rem > 0) bricks.push({ s: cur, e: x1, kind: "cut", cut: true, lbl: String(rem) });
+    }
+    return bricks;
+  }
+  let cur = x0;
+  if (course === 2 && x1 - cur >= 125) {
+    bricks.push({ s: cur, e: cur + 125, kind: "half", cut: false, lbl: "125" });
+    cur += 125;
+  }
+  while (cur + 250 <= x1) {
+    bricks.push({ s: cur, e: cur + 250, kind: "full", cut: false, lbl: "250" });
+    cur += 250;
+  }
+  const rem = x1 - cur;
+  if (rem === 125) bricks.push({ s: cur, e: x1, kind: "half", cut: false, lbl: "125" });
+  else if (rem > 0) bricks.push({ s: cur, e: x1, kind: "cut", cut: true, lbl: String(rem) });
+  return bricks;
+}
+
+function getLeafGeometry(xs, xe, mode) {
+  const w = xe - xs;
+  const leafW = Math.min(980, w - 200);
+  if (mode === "hs") {
+    const hw = Math.round(w / 2);
+    return {
+      mode: "hs",
+      s: xs,
+      e: xs + hw,
+      w: hw,
+      hingeX: null,
+      centerX: xs + hw / 2,
+      swingDepth: 0,
+      splits: [
+        { s: xs, e: xs + hw, type: "HS posuv" },
+        { s: xs + hw, e: xe, type: "HS FIX" }
+      ]
+    };
+  }
+  if (mode === "center") {
+    const side = Math.round((w - leafW) / 2);
+    const s = xs + side;
+    const e = s + leafW;
+    return {
+      mode: "center",
+      s, e, w: leafW,
+      hingeX: s,
+      centerX: (s + e) / 2,
+      swingDepth: leafW,
+      splits: [
+        { s: xs, e: s, type: `FIX ${side}` },
+        { s, e, type: `OS ${leafW}` },
+        { s: e, e: xe, type: `FIX ${xe - e}` }
+      ]
+    };
+  }
+  if (mode === "right") {
+    const s = xe - leafW;
+    const e = xe;
+    return {
+      mode: "right",
+      s, e, w: leafW,
+      hingeX: e,
+      centerX: (s + e) / 2,
+      swingDepth: leafW,
+      splits: [
+        { s: xs, e: s, type: `FIX ${s - xs}` },
+        { s, e, type: `OS ${leafW}` }
+      ]
+    };
+  }
+  // left
+  const s = xs;
+  const e = xs + leafW;
+  return {
+    mode: "left",
+    s, e, w: leafW,
+    hingeX: s,
+    centerX: (s + e) / 2,
+    swingDepth: leafW,
+    splits: [
+      { s, e, type: `OS ${leafW}` },
+      { s: e, e: xe, type: `FIX ${xe - e}` }
+    ]
+  };
+}
+
+function getNookGeometry(xs, nookMode, leafGeo) {
+  if (nookMode === "off") return null;
+  const clearX = leafGeo.s;
+  const wallN = xs;
+  if (nookMode === "north_shelf") {
+    const shelfW = Math.min(wallN, 1500);
+    const shelf = { x: 0, y: 6650 - 350, w: shelfW, d: 350, label: `Knihovna S (${shelfW})`, vertical: false };
+    const chair = { x: 220, y: 5250, w: 850, d: 850, label: "Čtecí křeslo" };
+    return { clearX, wallN, shelf, chair, areaM2: (clearX * 1825) / 1e6 };
+  }
+  const shelf = { x: 0, y: 4825, w: 350, d: 1825, label: "Knihovna Z (1 825)", vertical: true };
+  const chair = { x: 480, y: 5300, w: 850, d: 850, label: "Čtecí křeslo" };
+  return { clearX, wallN, shelf, chair, areaM2: (clearX * 1825) / 1e6 };
+}
+
+function rectsOverlap(a, b) {
+  return !(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.d <= b.y || b.y + b.d <= a.y);
+}
+
+function polyLenM(pts) {
+  let sum = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const dx = pts[i][0] - pts[i - 1][0];
+    const dy = pts[i][1] - pts[i - 1][1];
+    sum += Math.hypot(dx, dy);
+  }
+  return sum / 1000;
+}
+
+function buildRoutes(leafGeo) {
+  const dx = Math.round(leafGeo.centerX);
+  const approachY = leafGeo.swingDepth > 0 ? 5450 : 5900;
+  const stepX = Math.max(1850, Math.min(3150, dx + 250));
+  const jogFromAxis = Math.abs(dx - 2520);
+
+  const rKitchen = [
+    [3500, 1050],
+    [2520, 1650],
+    [2520, 4850],
+    [dx, approachY],
+    [dx, 7600],
+    [Math.max(dx + 300, 2600), 8050],
+    [4750, 8220],
+    [5320, 8220]
+  ];
+  const rHall = [
+    [9350, 3300],
+    [6820, 3300],
+    [4700, 3300],
+    [2580, 3300],
+    [2580, 4850],
+    [dx, approachY],
+    [dx, 7650],
+    [stepX, 9400],
+    [stepX, 10550]
+  ];
+  const rSofa = [
+    [4750, 4650],
+    [4350, 3450],
+    [2640, 3450],
+    [2640, 4900],
+    [dx, approachY],
+    [dx, 7700]
+  ];
+  const rDining = [
+    [2120, 3550],
+    [2120, 4850],
+    [dx, approachY],
+    [dx, 7700]
+  ];
+
+  let kitchenNote = "";
+  if (jogFromAxis <= 150) kitchenNote = "Přímá osa z kuchyňského koridoru bez esíčka; nejkratší cesta k zahradnímu stolu.";
+  else if (jogFromAxis <= 600) kitchenNote = "Velmi plynulá trasa s mírným vybočením; mimo zónu čtecího koutku.";
+  else kitchenNote = "Nutné esíčko vlevo do SZ rohu a následný návrat vpravo po terase ke stolu.";
+
+  return [
+    {
+      id: "kitchen", key: "kitchen", name: "1. Kuchyň (dřez/ostrůvek) → Zahradní stůl",
+      color: "var(--route1)", pts: rKitchen, len: polyLenM(rKitchen),
+      note: kitchenNote
+    },
+    {
+      id: "hall", key: "hall", name: "2. Předsíň 1.01 → Veranda & schůdky zahrady",
+      color: "var(--route2)", pts: rHall, len: polyLenM(rHall),
+      note: `Koridorem mezi ostrůvkem a pohovkou (š. 1,30 m). Nášlapy v palisádě lze zarovnat přímo proti dveřím (x ≈ ${stepX} mm).`
+    },
+    {
+      id: "sofa", key: "sofa", name: "3. Obývací sezení → Veranda",
+      color: "var(--route3)", pts: rSofa, len: polyLenM(rSofa),
+      note: "Kolem jižního konce pohovky (za severním koncem pohovky je k oknu jen 374 mm)."
+    },
+    {
+      id: "dining", key: "dining", name: "4. Jídelní stůl → Veranda",
+      color: "var(--route4)", pts: rDining, len: polyLenM(rDining),
+      note: "Přímý výstup podél východní strany jídelního stolu."
+    }
+  ];
+}
+
+function calcFov(px, py, openings) {
+  const yIn = 6650, yOut = 7150;
+  const intervals = [];
+  for (const [xs, xe] of openings) {
+    const aw = Math.max(Math.atan2(xs - px, yIn - py), Math.atan2(xs - px, yOut - py));
+    const ae = Math.min(Math.atan2(xe - px, yIn - py), Math.atan2(xe - px, yOut - py));
+    if (ae > aw) intervals.push([aw, ae]);
+  }
+  const totalDeg = intervals.reduce((s, [a, b]) => s + (b - a) * 180 / Math.PI, 0);
+  const maxEastDeg = intervals.length ? Math.max(...intervals.map(([, b]) => b * 180 / Math.PI)) : -90;
+  return { intervals, totalDeg, maxEastDeg };
+}
+
+function render() {
+  buildSeg("presetGroup", data.presets, state.preset, id => {
+    const p = data.presets.find(k => k.id === id);
+    state.preset = id;
+    state.xs = p.xs;
+    state.xe = p.xe;
+    state.win2 = p.win2;
+    state.leaf = p.leaf;
+    state.nook = p.nook;
+    syncSliders();
+    render();
+  });
+  buildSeg("leafGroup", data.leaves, state.leaf, id => { state.preset = null; state.leaf = id; render(); });
+  buildSeg("nookGroup", data.nooks, state.nook, id => { state.nook = id; render(); });
+  buildSeg("vantageGroup", data.vantages, state.vantage, id => { state.vantage = id; render(); });
+  buildSeg("courseGroup", data.courses, state.course, id => { state.course = id; render(); });
+
+  const openings = [[state.xs, state.xe]];
+  if (state.win2) openings.push(data.win2Span);
+  const wPortal = state.xe - state.xs;
+  const pr2Need = wPortal + 500;
+  const leafGeo = getLeafGeometry(state.xs, state.xe, state.leaf);
+  const nookGeo = getNookGeometry(state.xs, state.nook, leafGeo);
+  const routes = buildRoutes(leafGeo);
+
+  // Collisions with inward door swing
+  const swingBox = leafGeo.swingDepth > 0
+    ? { x: leafGeo.s, y: 6650 - leafGeo.swingDepth, w: leafGeo.w, d: leafGeo.swingDepth }
+    : null;
+  const sofaRect = { x: 3192, y: 3899, w: 900, d: 2377 };
+  const hitSofa = swingBox ? rectsOverlap(swingBox, sofaRect) : false;
+  const hitNookChair = (swingBox && nookGeo) ? rectsOverlap(swingBox, nookGeo.chair) : false;
+  const hitNookShelf = (swingBox && nookGeo) ? rectsOverlap(swingBox, nookGeo.shelf) : false;
+
+  // Bricks
+  const wB1 = getBricksForSegment(-300, state.xs, 1, true);
+  const wB2 = getBricksForSegment(-300, state.xs, 2, true);
+  const midB1 = state.win2 ? getBricksForSegment(state.xe, data.win2Span[0], 1, false) : [];
+  const midB2 = state.win2 ? getBricksForSegment(state.xe, data.win2Span[0], 2, false) : [];
+  const totalCuts = (wB1.some(b => b.cut) ? 1 : 0) + (wB2.some(b => b.cut) ? 1 : 0)
+                  + (midB1.some(b => b.cut) ? 1 : 0) + (midB2.some(b => b.cut) ? 1 : 0);
+
+  const toCol = 4470 - state.xe;
+  const toKan = 4600 - state.xe;
+
+  // Slab PR2 status
+  const slabBadge = document.getElementById("slabBadge");
+  const slabBanner = document.getElementById("slabBanner");
+  if (wPortal === 2500) {
+    const shift = state.xs - 950;
+    slabBadge.className = "status-pill ok";
+    slabBadge.textContent = shift === 0 ? "Strop ve výrobě: PR2 3 000 mm beze změny" : `Strop ve výrobě: PR2 3 000 mm lze posunout (+${shift} mm)`;
+    slabBanner.className = "banner ok";
+    slabBanner.innerHTML = shift === 0
+      ? `<strong>Filigránový strop &amp; PR2:</strong> Rozpětí 2 500 mm a poloha PR2 (3 000 mm) odpovídají výrobní dokumentaci.${state.win2 ? " Pro 2. okno pod F1.3 nutno ověřit překlad 4× KP 7/1,50 se statikem." : ""}`
+      : `<strong>Filigránový strop již ve výrobě — KOMPATIBILNÍ s PR2 (3 000 mm):</strong> Průvlak PR2 zůstává stejný kus (uložení ${state.xs - 250}..${state.xe + 250} mm, tj. ${4600 - (state.xe + 250)} mm před drážkou KAN). Desky F1.1/F1.2 mají rovnou hranu uložení 50 mm — stačí nechat Prefu Hubenov schválit posun polohy PR2 a věncové výztuže nadbetonávky.`;
+  } else {
+    slabBadge.className = "status-pill bad";
+    slabBadge.textContent = `Strop ve výrobě: PR2 3 000 mm NESTAČÍ (nutno ${pr2Need} mm)`;
+    slabBanner.className = "banner bad";
+    slabBanner.innerHTML = `<strong>POZOR — filigránový strop už je ve výrobě:</strong> Pro otvor ${wPortal} mm stávající PR2 (3 000 mm) <strong>nelze použít</strong> (potřebuješ ${pr2Need} mm + statický přepočet výztuže). Musíš okamžitě ověřit v Prefa Hubenov, zda už PR2 odlili — jinak vznikne zmařený kus + nový delší PR2 (nebo složité monolitické bednění na stavbě).`;
+  }
+
+  // Collision banner
+  const colBanner = document.getElementById("collisionBanner");
+  const issues = [];
+  if (hitSofa) issues.push("<strong>Kolize křídla s pohovkou!</strong> Otevíravé křídlo 980 mm naráží do pohovky (vzdálenost pohovky od severní stěny je jen 374 mm). Přesuň křídlo doleva/doprostřed, nebo posuň pohovku o 65 cm na jih.");
+  if (hitNookChair || hitNookShelf) issues.push("<strong>Kolize křídla se SZ čtecím koutkem!</strong> Otevíravé křídlo zasahuje do zóny čtecího křesla/knihovny. Řeší posun portálu na východ (Varianta C) nebo 3dílná sestava se dveřmi uprostřed (Varianta A1).");
+  if (toKan < 350) issues.push(`<strong>Příliš blízko stoupačce KAN (${toKan} mm)!</strong> Nezbývá bezpečný zděný pilíř pro uložení PR2 před 150mm drážkou.`);
+  else if (toCol < 300) issues.push(`<strong>Těsně u středového sloupu terasy (${toCol} mm)</strong> — málo místa na zateplení špalety a venkovní vypínač.`);
+
+  if (issues.length) {
+    colBanner.style.display = "block";
+    colBanner.className = (hitSofa || hitNookChair || toKan < 350) ? "banner bad" : "banner warn";
+    colBanner.innerHTML = issues.join("<br>");
+  } else {
+    colBanner.style.display = "none";
+  }
+
+  // KPIs
+  const v = data.vantages.find(k => k.id === state.vantage);
+  const fov = state.vantage !== "off" ? calcFov(v.x, v.y, openings) : null;
+  const kRoute = routes[0];
+  const totGlass = openings.reduce((s, [a, b]) => s + (b - a), 0);
+  document.getElementById("kpis").innerHTML = `
+    <div class="kpi">
+      <div class="kpi-t">Portál &amp; členění</div>
+      <div class="kpi-v">${wPortal.toLocaleString("cs-CZ")} mm${state.win2 ? " + 1 250" : ""}</div>
+      <div class="kpi-n">${leafGeo.splits.map(s => s.type).join(" + ")} · ${(totGlass * 2.3 / 1000).toFixed(2)} m² skla</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-t">Kuchyň → Zahradní stůl</div>
+      <div class="kpi-v ${kRoute.len <= 11.0 ? "ok" : "warn"}">${kRoute.len.toFixed(1)} m</div>
+      <div class="kpi-n">Osa dveří x = ${Math.round(leafGeo.centerX)} mm (koridor 1 901–3 192)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-t">SZ čtecí koutek &amp; cihly</div>
+      <div class="kpi-v ${totalCuts === 0 && !hitNookChair ? "ok" : "bad"}">${totalCuts === 0 ? "0 řezů" : totalCuts + " řez(y)"} · ${((nookGeo ? nookGeo.clearX : state.xs) / 1000).toFixed(2)} m</div>
+      <div class="kpi-n">Plná S zeď u rohu: ${state.xs} mm${hitNookChair ? " (KOLIZE s dveřmi!)" : " (čistá zóna)"}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-t">${fov ? `Výhled (${v.label})` : "Odstup sloup / KAN"}</div>
+      <div class="kpi-v">${fov ? `${fov.totalDeg.toFixed(0)}° (na V: ${fov.maxEastDeg >= 0 ? "+" : ""}${fov.maxEastDeg.toFixed(0)}°)` : `${toCol} / ${toKan} mm`}</div>
+      <div class="kpi-n">Sloup 4 470: +${toCol} mm · KAN 4 600: +${toKan} mm</div>
+    </div>
+  `;
+
+  // Reading nook card
+  const nookBox = document.getElementById("nookBox");
+  if (nookGeo) {
+    const statusTxt = hitNookChair || hitNookShelf
+      ? `<span class="bad"><strong>Nevejde se bez kolize:</strong> křídlo (${leafGeo.s}..${leafGeo.e}) se otevírá do koutku.</span>`
+      : (state.xs >= 1500
+        ? `<span class="ok"><strong>Ideální krytý čtecí koutek (${(nookGeo.clearX / 1000).toFixed(2)} × 1,83 m = ${nookGeo.areaM2.toFixed(1)} m²):</strong></span> plná Z stěna (1,83 m) i S stěna (${state.xs} mm) umožňují knihovnu na jedné stěně a pohodlné křeslo s lampou na druhé, se světlem ze západního okna i portálu.`
+        : `<span class="ok"><strong>Prosklený čtecí koutek (${(nookGeo.clearX / 1000).toFixed(2)} × 1,83 m = ${nookGeo.areaM2.toFixed(1)} m²):</strong></span> křídlo je až uprostřed (${leafGeo.s}..${leafGeo.e}), takže křeslo stojí volně u levého FIX okna; knihovna patří na západní zeď (y = 4 825..6 650).`);
+    nookBox.innerHTML = `<h3>Čtecí koutek v SZ rohu</h3><p>${statusTxt}</p>`;
+    nookBox.style.display = "block";
+  } else {
+    nookBox.style.display = "none";
+  }
+
+  // Routes list
+  const rl = document.getElementById("routeList");
+  rl.innerHTML = routes.map(r => `
+    <div class="route-item" style="border-left-color:${r.color};opacity:${state.routes[r.key] ? 1 : 0.48};">
+      <div class="route-top">
+        <span>${r.name}</span>
+        <span class="route-len">${r.len.toFixed(1)} m</span>
+      </div>
+      <div class="route-desc">${r.note}</div>
+    </div>
+  `).join("");
+
+  // Active title & note
+  const pr = data.presets.find(p => p.id === state.preset);
+  document.getElementById("activeTitle").textContent = pr ? pr.label : `Vlastní (${state.xs}..${state.xe})`;
+  document.getElementById("presetNote").innerHTML = pr
+    ? `<strong>Shrnutí varianty:</strong> ${pr.note}`
+    : `<strong>Vlastní konfigurace:</strong> Portál ${wPortal} mm (${state.xs}..${state.xe} mm), průvlak PR2 potřebuje délku ~${pr2Need} mm.`;
+
+  // === DRAW SVG ===
+  const svg = document.getElementById("plan");
+  svg.innerHTML = "";
+  const add = (tag, attrs, txt) => {
+    const n = document.createElementNS(ns, tag);
+    for (const [k, val] of Object.entries(attrs)) n.setAttribute(k, val);
+    if (txt !== undefined) n.textContent = txt;
+    return svg.appendChild(n);
+  };
+
+  // Arrowhead markers per route color
+  const defs = add("defs", {});
+  [["arr1", "var(--route1)"], ["arr2", "var(--route2)"], ["arr3", "var(--route3)"], ["arr4", "var(--route4)"]].forEach(([id, col]) => {
+    const m = document.createElementNS(ns, "marker");
+    m.setAttribute("id", id);
+    m.setAttribute("viewBox", "0 0 10 10");
+    m.setAttribute("refX", "7");
+    m.setAttribute("refY", "5");
+    m.setAttribute("markerWidth", "6");
+    m.setAttribute("markerHeight", "6");
+    m.setAttribute("orient", "auto-start-reverse");
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", "M 0 1.5 L 8.5 5 L 0 8.5 z");
+    path.setAttribute("fill", col);
+    m.appendChild(path);
+    defs.appendChild(m);
+  });
+
+  svg.setAttribute("viewBox", "0 0 840 925");
+  const sc = 800 / 10500;
+  const sx = x => 22 + (x + 650) * sc;
+  const sy = y => 18 + (10950 - y) * sc;
+  const sw = w => w * sc;
+
+  // Garden background
+  add("rect", { x: sx(-650), y: sy(10950), width: sw(10500), height: sy(7150) - sy(10950), fill: "color-mix(in srgb, var(--ok) 6%, transparent)" });
+  add("text", { x: sx(4900), y: sy(10620), fill: "var(--muted)", "font-size": 11, "font-weight": 700 }, "▲ SEVER — ZAHRADA (svah, ohniště vpravo nahoře na SV ▶)");
+
+  // Palisade line (y = 10100) + garden steps (aligned near door or PD)
+  add("line", { x1: sx(-200), y1: sy(10150), x2: sx(9200), y2: sy(10150), stroke: "var(--border)", "stroke-width": 2.5, "stroke-dasharray": "8 4" });
+  const stepRecX = Math.max(1500, Math.min(2800, Math.round(leafGeo.centerX - 600)));
+  add("rect", { x: sx(stepRecX), y: sy(10350), width: sw(1200), height: sw(450), fill: "color-mix(in srgb, var(--route2) 15%, transparent)", stroke: "var(--route2)", "stroke-dasharray": "3 2" });
+  add("text", { x: sx(stepRecX + 600), y: sy(10420), "text-anchor": "middle", fill: "var(--route2)", "font-size": 9.5, "font-weight": 600 }, "Schůdky v palisádě (1 200)");
+
+  // Terrace 1.09 roof outline
+  add("rect", { x: sx(500), y: sy(9900), width: sw(8100), height: sy(7150) - sy(9900), fill: "color-mix(in srgb, var(--surface) 40%, transparent)", stroke: "var(--border)", "stroke-dasharray": "5 3" });
+  add("text", { x: sx(1050), y: sy(9560), fill: "var(--muted)", "font-size": 10.5 }, "1.09 Krytá terasa (−0,200)");
+
+  // Room backgrounds: 1.05 (L-shape), 1.04, 1.06
+  add("polygon", {
+    points: [
+      [0, 0], [5325, 0], [5325, 2700], [9350, 2700], [9350, 3900],
+      [6820, 3900], [6820, 6650], [0, 6650]
+    ].map(([x, y]) => `${sx(x)},${sy(y)}`).join(" "),
+    fill: "var(--surface)", stroke: "var(--border)"
+  });
+  // 1.04 Pracovna
+  add("rect", { x: sx(5500), y: sy(2700), width: sw(3850), height: sw(2700), fill: "color-mix(in srgb, var(--surface-2) 85%, transparent)", stroke: "var(--border)" });
+  add("text", { x: sx(7425), y: sy(1350), "text-anchor": "middle", fill: "var(--muted)", "font-size": 11 }, "1.04 Pracovna");
+  add("text", { x: sx(7425), y: sy(2480), "text-anchor": "middle", fill: "var(--muted)", "font-size": 9 }, "otevřená knihovna (bez zdi)");
+  // 1.06 Schodiště
+  add("rect", { x: sx(7120), y: sy(6650), width: sw(2230), height: sw(2750), fill: "color-mix(in srgb, var(--surface-2) 95%, transparent)", stroke: "var(--border)" });
+  add("text", { x: sx(8235), y: sy(5250), "text-anchor": "middle", fill: "var(--muted)", "font-size": 11 }, "1.06 Schodiště");
+  // Passage from 1.01
+  add("text", { x: sx(9550), y: sy(3320), fill: "var(--muted)", "font-size": 10, "font-weight": 600 }, "◀ 1.01");
+  add("text", { x: sx(9550), y: sy(3100), fill: "var(--muted)", "font-size": 9 }, "Předsíň");
+
+  // Highlight main kitchen-to-terrace corridor (x = 1901..3192)
+  add("rect", {
+    x: sx(1901), y: sy(6650), width: sw(3192 - 1901), height: sy(2600) - sy(6650),
+    fill: "color-mix(in srgb, var(--route1) 5%, transparent)", stroke: "none"
+  });
+  add("text", { x: sx(2545), y: sy(4480), "text-anchor": "middle", fill: "var(--muted)", "font-size": 9, opacity: 0.8 }, "hlavní průchozí koridor (1,29 m)");
+
+  // Sightline fan
+  if (fov) {
+    fov.intervals.forEach(([aw, ae]) => {
+      const r = 7400;
+      const x1 = v.x + Math.sin(aw) * r, y1 = v.y + Math.cos(aw) * r;
+      const x2 = v.x + Math.sin(ae) * r, y2 = v.y + Math.cos(ae) * r;
+      add("polygon", {
+        points: `${sx(v.x)},${sy(v.y)} ${sx(x1)},${sy(y1)} ${sx(x2)},${sy(y2)}`,
+        fill: "color-mix(in srgb, var(--ok) 15%, transparent)",
+        stroke: "var(--ok)", "stroke-width": 1, "stroke-dasharray": "4 2"
+      });
+    });
+  }
+
+  // Reading nook zone & furniture
+  if (nookGeo) {
+    add("rect", {
+      x: sx(0), y: sy(6650), width: sw(nookGeo.clearX), height: sw(1825),
+      fill: "color-mix(in srgb, var(--nook) 10%, transparent)",
+      stroke: "var(--nook)", "stroke-dasharray": "4 3", "stroke-width": 1.1
+    });
+    // Shelf
+    const sh = nookGeo.shelf;
+    add("rect", {
+      x: sx(sh.x), y: sy(sh.y + sh.d), width: sw(sh.w), height: sw(sh.d),
+      fill: "color-mix(in srgb, var(--nook) 26%, transparent)", stroke: "var(--nook)", rx: 2
+    });
+    const shCx = sx(sh.x + sh.w / 2);
+    const shCy = sy(sh.y + sh.d / 2);
+    add("text", {
+      x: shCx, y: shCy + 3, "text-anchor": "middle", fill: "var(--nook)",
+      "font-size": 8.5, "font-weight": 600,
+      ...(sh.vertical ? { transform: `rotate(-90 ${shCx} ${shCy})` } : {})
+    }, sh.label);
+    // Chair
+    const ch = nookGeo.chair;
+    const chCol = hitNookChair ? "var(--bad)" : "var(--nook)";
+    add("rect", {
+      x: sx(ch.x), y: sy(ch.y + ch.d), width: sw(ch.w), height: sw(ch.d),
+      fill: `color-mix(in srgb, ${chCol} 22%, transparent)`, stroke: chCol, rx: 10
+    });
+    add("text", { x: sx(ch.x + ch.w / 2), y: sy(ch.y + ch.d / 2) + 3, "text-anchor": "middle", fill: chCol, "font-size": 9, "font-weight": 600 }, hitNookChair ? "KOLIZE!" : ch.label);
+  }
+
+  // Room furniture
+  data.furniture.forEach(f => {
+    add("rect", {
+      x: sx(f.x), y: sy(f.y + f.d), width: sw(f.w), height: sw(f.d),
+      fill: "color-mix(in srgb, var(--muted) 12%, transparent)",
+      stroke: "var(--border)", rx: 2
+    });
+    const lblY = f.label === "Pohovka" ? sy(f.y + 420) : sy(f.y + f.d / 2) + 3;
+    add("text", {
+      x: sx(f.x + f.w / 2), y: lblY,
+      "text-anchor": "middle", fill: "var(--muted)", "font-size": 9
+    }, f.label);
+  });
+
+  // Structural walls (West, South, 1.05/1.04 partition 175, 1.05/1.06 wall 300, 1.06/1.01 wall 300)
+  const wallFill = "color-mix(in srgb, var(--brick) 20%, transparent)";
+  // ETICS West + South + North
+  add("rect", { x: sx(-500), y: sy(7150), width: sw(200), height: sw(7650), fill: "color-mix(in srgb, var(--border) 45%, transparent)" });
+  add("rect", { x: sx(-500), y: sy(-300), width: sw(10350), height: sw(200), fill: "color-mix(in srgb, var(--border) 45%, transparent)" });
+  add("rect", { x: sx(-500), y: sy(7150), width: sw(10350), height: sw(200), fill: "color-mix(in srgb, var(--border) 45%, transparent)", stroke: "var(--border)", "stroke-width": 0.6 });
+
+  // West masonry (with west window 1825..4825)
+  add("rect", { x: sx(-300), y: sy(6650), width: sw(300), height: sw(6650 - 4825), fill: wallFill, stroke: "var(--brick)" });
+  add("rect", { x: sx(-300), y: sy(1825), width: sw(300), height: sw(2125), fill: wallFill, stroke: "var(--brick)" });
+  add("rect", { x: sx(-500), y: sy(4825), width: sw(500), height: sw(3000), fill: "color-mix(in srgb, var(--accent) 22%, transparent)", stroke: "var(--accent)" });
+  add("text", { x: sx(-250), y: sy(3325), "text-anchor": "middle", fill: "var(--accent)", "font-size": 8.5, transform: `rotate(-90 ${sx(-250)} ${sy(3325)})` }, "Z okno 3 000 (par. 800)");
+
+  // South masonry (with 2 south kitchen windows 700..1950 and 3450..4700)
+  add("rect", { x: sx(-300), y: sy(0), width: sw(9950), height: sw(300), fill: wallFill, stroke: "var(--brick)" });
+  [[700, 1950], [3450, 4700]].forEach(([a, b]) => {
+    add("rect", { x: sx(a), y: sy(0), width: sw(b - a), height: sw(500), fill: "color-mix(in srgb, var(--accent) 22%, transparent)", stroke: "var(--accent)" });
+  });
+
+  // Interior walls: 1.05/1.04 (175), 1.05/1.06 (300), 1.06/1.01 (300)
+  add("rect", { x: sx(5325), y: sy(2700), width: sw(175), height: sw(2700), fill: wallFill, stroke: "var(--brick)" });
+  add("rect", { x: sx(6820), y: sy(6650), width: sw(300), height: sw(2750), fill: wallFill, stroke: "var(--brick)" });
+  add("rect", { x: sx(9350), y: sy(6650), width: sw(300), height: sw(2750), fill: wallFill, stroke: "var(--brick)" });
+  add("rect", { x: sx(9350), y: sy(2700), width: sw(300), height: sw(2700), fill: wallFill, stroke: "var(--brick)" });
+
+  // North masonry with INDIVIDUAL BRICKS
+  const segs = [{ s: -300, e: state.xs, west: true }];
+  if (state.win2) {
+    segs.push({ s: state.xe, e: data.win2Span[0], west: false });
+    segs.push({ s: data.win2Span[1], e: 9650, west: false });
+  } else {
+    segs.push({ s: state.xe, e: 9650, west: false });
+  }
+  segs.forEach(sg => {
+    getBricksForSegment(sg.s, sg.e, state.course, sg.west).forEach(b => {
+      const fill = b.cut
+        ? "color-mix(in srgb, var(--bad) 55%, transparent)"
+        : (b.kind === "R" || b.kind === "half"
+          ? "color-mix(in srgb, var(--brick) 45%, transparent)"
+          : "color-mix(in srgb, var(--brick) 22%, transparent)");
+      add("rect", {
+        x: sx(b.s), y: sy(6950), width: sw(b.e - b.s), height: sw(300),
+        fill, stroke: b.cut ? "var(--bad)" : "var(--brick)", "stroke-width": 0.9
+      });
+      if (b.cut || b.kind === "R" || (b.kind === "half" && b.s < 6400)) {
+        add("text", {
+          x: sx((b.s + b.e) / 2), y: sy(6800) + 3, "text-anchor": "middle",
+          fill: b.cut ? "var(--bad)" : "var(--text)", "font-size": 7.2, "font-weight": 600
+        }, b.lbl);
+      }
+    });
+  });
+
+  // Openings + splits + PR2 extent + inward door swing arc
+  openings.forEach(([ox1, ox2], idx) => {
+    add("rect", {
+      x: sx(ox1), y: sy(7150), width: sw(ox2 - ox1), height: sw(500),
+      fill: "color-mix(in srgb, var(--accent) 24%, transparent)",
+      stroke: "var(--accent)", "stroke-width": 1.6
+    });
+    if (idx === 0) {
+      // Draw mullions / splits
+      leafGeo.splits.forEach(sp => {
+        add("line", { x1: sx(sp.s), y1: sy(7150), x2: sx(sp.s), y2: sy(6650), stroke: "var(--accent)", "stroke-width": 1.4 });
+        add("text", { x: sx((sp.s + sp.e) / 2), y: sy(7280), "text-anchor": "middle", fill: "var(--accent)", "font-size": 9, "font-weight": 700 }, sp.type);
+      });
+      // PR2 beam line
+      const prCol = wPortal === 2500 ? "var(--ok)" : "var(--bad)";
+      add("line", { x1: sx(ox1 - 250), y1: sy(6540), x2: sx(ox2 + 250), y2: sy(6540), stroke: prCol, "stroke-width": 1.6, "stroke-dasharray": "5 2" });
+      add("text", { x: sx((ox1 + ox2) / 2), y: sy(6400), "text-anchor": "middle", fill: prCol, "font-size": 9, "font-weight": 600 }, `PR2 (${pr2Need} mm): ${ox1 - 250}..${ox2 + 250}`);
+
+      // Door swing arc (980 mm inward)
+      if (leafGeo.swingDepth > 0) {
+        const arcCol = (hitSofa || hitNookChair) ? "var(--bad)" : "var(--accent)";
+        const r = sw(leafGeo.w);
+        const hx = sx(leafGeo.hingeX);
+        const hy = sy(6650);
+        const endX = leafGeo.hingeX === leafGeo.s ? sx(leafGeo.e) : sx(leafGeo.s);
+        const sweep = leafGeo.hingeX === leafGeo.s ? 1 : 0;
+        const openY = sy(6650 - leafGeo.w);
+        // Quarter-circle sector + open leaf line
+        add("path", {
+          d: `M ${hx} ${hy} L ${hx} ${openY} A ${r} ${r} 0 0 ${sweep === 1 ? 0 : 1} ${endX} ${hy} Z`,
+          fill: `color-mix(in srgb, ${arcCol} 16%, transparent)`,
+          stroke: arcCol, "stroke-width": 1.2, "stroke-dasharray": "3 2"
+        });
+        add("line", { x1: hx, y1: hy, x2: hx, y2: openY, stroke: arcCol, "stroke-width": 2.4 });
+      } else {
+        // HS sliding arrow
+        add("line", { x1: sx(leafGeo.s + 150), y1: sy(6900), x2: sx(leafGeo.e - 150), y2: sy(6900), stroke: "var(--accent)", "stroke-width": 2.2 });
+        add("text", { x: sx(leafGeo.centerX), y: sy(6830), "text-anchor": "middle", fill: "var(--accent)", "font-size": 11, "font-weight": 700 }, "→");
+      }
+    } else {
+      add("text", { x: sx((ox1 + ox2) / 2), y: sy(7280), "text-anchor": "middle", fill: "var(--accent)", "font-size": 9.5, "font-weight": 700 }, `2. okno FIX ${ox2 - ox1}`);
+    }
+  });
+
+  // 2.NP bearing wall & poured KAN stub-out
+  add("rect", {
+    x: sx(data.wall2np[0]), y: sy(6650), width: sw(175), height: sw(1750),
+    fill: "color-mix(in srgb, var(--warn) 16%, transparent)", stroke: "var(--warn)", "stroke-dasharray": "3 2"
+  });
+  const w2x = sx(4512), w2y = sy(5850);
+  add("text", { x: w2x, y: w2y, "text-anchor": "middle", fill: "var(--warn)", "font-size": 8.2, "font-weight": 600, transform: `rotate(-90 ${w2x} ${w2y})` }, "Zeď 2. NP (175)");
+
+  add("rect", { x: sx(data.kan.span[0]), y: sy(6800), width: sw(150), height: sw(150), fill: "color-mix(in srgb, var(--bad) 40%, transparent)", stroke: "var(--bad)" });
+  add("circle", { cx: sx(data.kan.center), cy: sy(6725), r: 4.5, fill: "var(--bad)" });
+  add("text", { x: sx(4790), y: sy(6460), fill: "var(--bad)", "font-size": 9, "font-weight": 700 }, "KAN 4 675");
+
+  // Poured terrace pads & columns
+  data.cols.forEach(c => {
+    add("rect", { x: sx(c.pad[0]), y: sy(7450), width: sw(500), height: sw(500), fill: "none", stroke: "var(--warn)", "stroke-dasharray": "2 2", "stroke-width": 0.9 });
+    add("rect", { x: sx(c.col[0]), y: sy(7360), width: sw(160), height: sw(160), fill: "var(--warn)", stroke: "var(--text)", "stroke-width": 0.6 });
+    add("rect", { x: sx(c.pad[0]), y: sy(10070), width: sw(500), height: sw(500), fill: "color-mix(in srgb, var(--warn) 16%, transparent)", stroke: "var(--warn)", "stroke-width": 0.9 });
+    add("rect", { x: sx(c.col[0]), y: sy(9900), width: sw(160), height: sw(160), fill: "var(--warn)", stroke: "var(--text)", "stroke-width": 0.6 });
+    add("text", { x: sx(c.cx), y: sy(10220), "text-anchor": "middle", fill: "var(--warn)", "font-size": 9, "font-weight": 600 }, `${c.name}`);
+  });
+
+  // Circulation routes (on top so super legible!)
+  const markerMap = { kitchen: "url(#arr1)", hall: "url(#arr2)", sofa: "url(#arr3)", dining: "url(#arr4)" };
+  routes.forEach(r => {
+    if (!state.routes[r.key]) return;
+    add("polyline", {
+      points: r.pts.map(([x, y]) => `${sx(x)},${sy(y)}`).join(" "),
+      fill: "none",
+      stroke: r.color,
+      "stroke-width": 2.6,
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      "marker-end": markerMap[r.key]
+    });
+    const [sx0, sy0] = r.pts[0];
+    add("circle", { cx: sx(sx0), cy: sy(sy0), r: 4, fill: r.color, stroke: "var(--surface)", "stroke-width": 1.3 });
+  });
+
+  // Vantage point marker
+  if (fov) {
+    add("circle", { cx: sx(v.x), cy: sy(v.y), r: 5.5, fill: "var(--ok)", stroke: "var(--surface)", "stroke-width": 1.5 });
+    add("text", { x: sx(v.x), y: sy(v.y) + 15, "text-anchor": "middle", fill: "var(--ok)", "font-size": 9.5, "font-weight": 700 }, v.label);
+  }
+
+  // X-axis ticks at bottom
+  [0, 1000, 1500, 2000, 3000, 4000, 5000, 6000, 6820, 9350].forEach(tx => {
+    add("line", { x1: sx(tx), y1: sy(-540), x2: sx(tx), y2: sy(-540) + 4, stroke: "var(--border)" });
+    add("text", { x: sx(tx), y: sy(-540) + 14, "text-anchor": "middle", fill: "var(--muted)", "font-size": 8.5 }, tx === 0 ? "0" : String(tx));
+  });
+}
+
+function syncSliders() {
+  document.getElementById("slXs").value = state.xs;
+  document.getElementById("slXe").value = state.xe;
+  document.getElementById("cbWin2").checked = state.win2;
+  document.getElementById("valXs").textContent = `${state.xs.toLocaleString("cs-CZ")} mm`;
+  document.getElementById("valXe").textContent = `${state.xe.toLocaleString("cs-CZ")} mm`;
+}
+
+document.getElementById("slXs").addEventListener("input", e => {
+  state.preset = null; state.xs = Number(e.target.value); syncSliders(); render();
+});
+document.getElementById("slXe").addEventListener("input", e => {
+  state.preset = null; state.xe = Number(e.target.value); syncSliders(); render();
+});
+document.getElementById("cbWin2").addEventListener("change", e => {
+  state.preset = null; state.win2 = e.target.checked; render();
+});
+[["rtKitchen", "kitchen"], ["rtHall", "hall"], ["rtSofa", "sofa"], ["rtDining", "dining"]].forEach(([id, key]) => {
+  document.getElementById(id).addEventListener("change", e => {
+    state.routes[key] = e.target.checked;
+    render();
+  });
+});
+
+syncSliders();
+render();
+</script>
+</body>
+</html>
